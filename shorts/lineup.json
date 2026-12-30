@@ -1,0 +1,16 @@
+{
+  "core": [
+    {"id":"lee","name":"이재명 대통령","topics":"국정 운영, 경제 정책, 인사"},
+    {"id":"kim","name":"김민석 대표","topics":"민주당 지도부, 당정 관계"},
+    {"id":"seo","name":"서영교 의원","topics":"국회 발언, 의정 활동"},
+    {"id":"jung","name":"정청래 의원","topics":"민주당 노선, 정치적 발언"},
+    {"id":"cho","name":"조국","topics":"사법제도, 범여권 정치"}
+  ],
+  "extra": [
+    {"id":"choo","name":"추미애","topics":"사법·검찰 개혁"},
+    {"id":"park_cd","name":"박찬대","topics":"민주당 의정 활동"},
+    {"id":"kimoj","name":"김어준","topics":"정치 방송, 여론·언론 비평 (정치인이 아닌 방송인으로 다룸)"},
+    {"id":"park_bk","name":"박범계","topics":"법무·검찰 관련 정책"},
+    {"id":"kimym","name":"김용민 의원","topics":"검찰 개혁, 입법 활동"}
+  ]
+}
