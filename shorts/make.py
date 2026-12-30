@@ -2,7 +2,8 @@
 import json, sys, wave, subprocess, tempfile
 from pathlib import Path
 import numpy as np
-import photo, portrait
+from functools import lru_cache
+import portrait
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 ROOT = Path(__file__).parent
@@ -25,9 +26,10 @@ def text(im, xy, s, fill, k=1, bold=1, anchor='l', edge=INK):
             for dy in (-k, 0, k): im.paste(edge, (x+dx, y+dy), m)
     im.paste(fill, (x, y), m)
 
+@lru_cache
 def character(who, m, blink, brow):
-    p = photo.find(who)        # photos/<인물>.jpg 가 있으면 실제 사진을 픽셀화, 없으면 그린 캐릭터
-    return photo.character(str(p), m, blink) if p else portrait.character(who, m, blink, brow)
+    p = ROOT/'sprites'/f'{who}_{m}{int(blink)}.png'   # photo.py로 만든 픽셀 그림. 없으면 그린 캐릭터
+    return Image.open(p).convert('RGBA') if p.exists() else portrait.character(who, m, blink, brow)
 
 def background(t, hot):
     im = Image.new('RGB', (W, H), '#1b1b3a' if not hot else '#4a0d1c'); d = ImageDraw.Draw(im)
@@ -56,6 +58,10 @@ def frame(ep, i, sc, t, T):
     ch = character(ep['character'], m, (T % 2.7) < .12, 2 if ty == 'punch' or bob else 0)
     y0 = {'quote': 54, 'calc': 172}.get(ty, 128)            # 발언 장면은 얼굴을 위로 올려 입이 보이게
     k = W//ch.width; ch = ch.resize((ch.width*k, ch.height*k), 0); im.paste(ch, ((W-ch.width)//2, y0 + bob*2), ch)
+    b = y0 + ch.height - 4                 # 사진이 끝나는 곳부터 뉴스 데스크
+    if b < H:
+        d = ImageDraw.Draw(im); d.rectangle((0, b, W, H), '#141a30'); d.rectangle((0, b, W, b+5), '#2c3a66'); d.rectangle((0, b+6, W, b+8), RED)
+        for x in range(0, W, 30): d.line((x, b+9, x, H), '#1d2542')
     if ty == 'quote':          # 오른쪽 하단 발언 자막 (쇼츠 버튼 영역은 피함)
         panel(im, (24, 288, 238, 354))
         ImageDraw.Draw(im).rectangle((24, 270, 34+int(FONT.getlength(ep['name'])), 287), RED); text(im, (29, 271), ep['name'], WHT, edge=None)
